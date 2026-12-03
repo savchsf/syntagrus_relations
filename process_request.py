@@ -9,8 +9,9 @@ import joblib
 import os
 
 class ReqProcessor:
-    def __init__(self,directory):
+    def __init__(self,directory,unk_token='_'):
         self.directory=directory
+        self.unk_token=unk_token
 
         config=f'{self.directory}/0.json'
         with open(config,encoding='utf-8') as f:
@@ -36,24 +37,24 @@ class ReqProcessor:
         w1=[]
         w2=[]
 
-        empty_template='\t'.join(['_']*9)
+        empty_template='\t'.join([self.unk_token]*9)
 
         for word in words:
             word=word[0] #is list necessary
             if "link" in word.keys():
                 feats=word['FEAT'][1:] #not vlear
                 if len(feats)==0:
-                    feats='_'
+                    feats=self.unk_token
                 else:
                     feats=feats[0]
-                w=[curr_p,word['word'],'_',word['FEAT'][0],'_',feats,0,word['link'],'_','_']
+                w=[curr_p,word['word'],self.unk_token,word['FEAT'][0],self.unk_token,feats,0,word['link'],self.unk_token,self.unk_token]
                 if 'dep_word' in word.keys():
                     w1=w
                     self.w1=word['word']
                     self.rel=word['link']
                 if 'main_word' in word.keys():
                     root_pos=curr_p
-                    w[-3]='_'
+                    w[-3]=self.unk_token
                     w2=w
                     self.w2=word['word']
                     
@@ -76,7 +77,7 @@ class ReqProcessor:
         
         lines=self.convert_request(request)
 
-        d=ConlluDataset()
+        d=ConlluDataset(self.unk_token)
         d.compute_from_lines(lines)
 
         '''
@@ -125,10 +126,11 @@ class ReqProcessor:
         scaler=joblib.load(self.directory+f'/{model_idx}_scaler.pkl')
         model.scaler=scaler
         result=model.predict_proba(req_bin)
+        result_class=model.predict(req_bin)
         #target_idx - idx of given rel, relative, not global
         self.bin_.sources=[]
         self.bin_.targets=[]
-        return result
+        return result,result_class
 
     def one_request(self,request):
 
@@ -160,14 +162,14 @@ class ReqProcessor:
 
 
         res=self.to_conllu(request,all_features,all_rel,all_pos,all_words)
-        target_rel=[x['relation']  for x in res.tokens if x['relation']!='_'][0]
+        target_rel=[x['relation']  for x in res.tokens if x['relation']!=self.unk_token][0]
         
 
         src=self.bin_conllu(res,bow['all_rel'])
         #print(src)
 
-        vector=self.evaluate(src,n_pred)[0]
-        return vector[idx],self.w1,self.w2,self.rel
+        vector=self.evaluate(src,n_pred)
+        return vector[0][0][idx],self.w1,self.w2,self.rel,config['outputs'][str(vector[1][0])]
 
 
 
@@ -198,8 +200,8 @@ if __name__=="__main__":
             try:
                 request=json.loads(request)
                 res=pr.one_request(request)
-                print(f"The probability of words {res[1]} and {res[2]}'s dependency to be {res[3]} is {res[0]:5f}")
-            except Exception:
+                print(f"The probability of words {res[1]} and {res[2]}'s dependency to be {res[3]} is {res[0]:5f}. Predicted class is {res[4]}")
+            except json.decoder.JSONDecodeError:
                 print(f'Wrong request format: the current request is {request}')
 
     os.unlink(pipe_p)

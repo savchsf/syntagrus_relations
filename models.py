@@ -23,6 +23,8 @@ import os
 
 from general_utils import get_prefixes
 
+from sklearn.calibration import CalibratedClassifierCV
+
 class Models:
 
     def __init__(self,scaler):
@@ -37,12 +39,12 @@ class Models:
         #self.model=OneVsRestClassifier(LogisticRegression(max_iter=max_iter,solver="lbfgs",class_weight=weights),n_jobs=-1)
         self.model = SGDClassifier(loss='log_loss', max_iter=max_iter, class_weight=weights)
 
-    def InitSVM(self,zero_weight=None):
+    def InitSVM(self,max_iter=7000,zero_weight=None):
         weights = {0: zero_weight}
         if zero_weight is None:
             weights='balanced'
         #self.model=OneVsRestClassifier(SVC(kernel='rbf',C=1.0,gamma='scale',probability=True))
-        self.model = SGDClassifier(loss='hinge', max_iter=max_iter, class_weight=weights)
+        self.model = CalibratedClassifierCV(SGDClassifier(loss='hinge', max_iter=max_iter, class_weight=weights), method="sigmoid", cv=5,ensemble=False)
 
     def train_model(self,X_train,y_train,scaled_X=True,thr=0.1):
         if not scaled_X:
