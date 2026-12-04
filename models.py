@@ -44,7 +44,7 @@ class Models:
         if zero_weight is None:
             weights='balanced'
         #self.model=OneVsRestClassifier(SVC(kernel='rbf',C=1.0,gamma='scale',probability=True))
-        self.model = CalibratedClassifierCV(SGDClassifier(loss='hinge', max_iter=max_iter, class_weight=weights), method="sigmoid", cv=5,ensemble=False)
+        self.model = CalibratedClassifierCV(SGDClassifier(loss='hinge', max_iter=max_iter, class_weight=weights), method="sigmoid", cv=3,ensemble=False,n_jobs=-1)
 
     def train_model(self,X_train,y_train,scaled_X=True,thr=0.1):
         if not scaled_X:
