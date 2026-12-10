@@ -1,7 +1,7 @@
 {
-    "exp_dir": "testt",
-    "dataset_path": ["dataset/ru_syntagrus-ud-train-a.conllu"],
-    "val_dataset_path": "dataset/ru_syntagrus-ud-test.conllu",
+    "exp_dir": "full",
+    "dataset_path": ["dataset/ru_syntagrus-ud-train-a.conllu","dataset/ru_syntagrus-ud-train-b.conllu","dataset/ru_syntagrus-ud-train-c.conllu"],
+    "val_dataset_path": "dataset/ru_syntagrus-ud-dev.conllu",
     "max_sentences":800,
 
     "datasets_subdir":"conllu_parts",
@@ -11,9 +11,9 @@
     "binarized_subdir_val":"binarized_data_val",
 
     "balanced_subdir":"balanced_data",
-    "models_subdir":"result",
+    "models_subdir":"result_svm",
 
-    "n_predictors":6,
+    "n_predictors":8,
     "do_sort_bin":true,
 
     "batch_size":3000,
@@ -35,28 +35,28 @@
 
     "scaler":"MinMaxScaler",
     "methods":[
-              [],
-        [],
-        [],
-       [],[],[]
+               [],
+              [],[],[],
+        ["TomekLinks"],
+       ["NearMiss3"],["SMOTE"],["ADASYN"]
             ],
 
     "head_methods":[
        [],
         [],
         [],
-       [],[],[]
+       [],[],[],[],[]
     ],
 
     "test_size":0.2,
     "k":2,
 
-    "model":"Logistic",
-    "zero_weight": [null,null,null,null,null,null],
-    "zero_weight_h": [null,null,null,null,null,null],
+    "model":"SVM",
+    "zero_weight": [8.0,8.0,8.0,8.0,6.0,6.0,null,null],
+    "zero_weight_h": [null,null,null,null,null,null,null,null],
     "zero_threshold":0.1,
     "stages":[
-         "4"
+        "1","2","3","4"
     ]
 
 }

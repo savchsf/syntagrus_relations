@@ -1,0 +1,30 @@
+{
+  "sentence": "этот год.",
+  "sentence_id": "1",
+  "subcorpus": "1002",
+  "wordPositions": [
+    [
+      {
+        "word": "год",
+        "main_word": true,
+        "link": "nummod",
+        "FEAT": [
+          "ADV"
+        ],
+        "lemma": "."
+      }
+    ],
+    [
+      {
+        
+        "dep_word": true,
+        "link": "nummod",
+        "word": "этот",
+        "FEAT": [
+          "VERB"
+        ],
+        "lemma": "была"
+      }
+    ]
+  ]
+}

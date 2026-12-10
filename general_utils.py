@@ -3,7 +3,7 @@ import os
 import json
 
 def get_prefixes(directory):
-    paths=glob(directory+'/*.json') #counting prefixes by json
+    paths=glob(directory+'/[0-9]*.json') #counting prefixes by json
     prefixes=[os.path.split(x)[-1].replace('.json','') for x in list(paths) if '_bow' not in x]
     prefixes=[int(x) for x in prefixes]
     return prefixes

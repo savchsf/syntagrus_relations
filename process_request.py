@@ -40,19 +40,19 @@ class ReqProcessor:
         empty_template='\t'.join([self.unk_token]*9)
 
         for word in words:
-            word=word[0] #is list necessary
-            if "link" in word.keys():
+            #word=word[0] #is list necessary? no
+            if 'dep_word' in word or 'main_word' in word:
                 feats=word['FEAT'][1:] #not vlear
                 if len(feats)==0:
                     feats=self.unk_token
                 else:
                     feats=feats[0]
                 w=[curr_p,word['word'],self.unk_token,word['FEAT'][0],self.unk_token,feats,0,word['link'],self.unk_token,self.unk_token]
-                if 'dep_word' in word.keys():
+                if 'dep_word' in word.keys() and word['dep_word']:
                     w1=w
                     self.w1=word['word']
                     self.rel=word['link']
-                if 'main_word' in word.keys():
+                elif 'main_word' in word.keys() and word['main_word']:
                     root_pos=curr_p
                     w[-3]=self.unk_token
                     w2=w
@@ -73,9 +73,7 @@ class ReqProcessor:
         lines.append('\t'.join(w2))
         return lines
 
-    def to_conllu(self,request,all_features=None,all_rel=None,all_pos=None,all_words=None):
-        
-        lines=self.convert_request(request)
+    def to_conllu(self,lines,all_features=None,all_rel=None,all_pos=None,all_words=None):
 
         d=ConlluDataset(self.unk_token)
         d.compute_from_lines(lines)
@@ -112,11 +110,11 @@ class ReqProcessor:
             raise ValueError("pass rel mask as parameter")
 
         self.bin_.load_data(con_req)
+        
         self.bin_.all_rel=masks
         self.bin_.data.all_rel=masks
         self.bin_._bag_of_words_rel_cache_init()
         self.bin_.generate_dataset(ratio=0)
-        #print(self.bin_.data.tokens)
 
         return self.bin_.sources
 
@@ -134,10 +132,8 @@ class ReqProcessor:
 
     def one_request(self,request):
 
-        target_rel=request['wordPositions']
-        target_rel=[x[0]['link']for x in target_rel  if 'link' in x[0] ][0]
-
-        n_pred,idx=find_idx(target_rel,self.directory)
+        lines=self.convert_request(request)
+        n_pred,idx=find_idx(self.rel,self.directory)
 
         bow=f'{self.directory}/{n_pred}_bow.json'
         with open(bow,encoding='utf-8') as f:
@@ -161,10 +157,7 @@ class ReqProcessor:
             all_words=bow['all_words']
 
 
-        res=self.to_conllu(request,all_features,all_rel,all_pos,all_words)
-        target_rel=[x['relation']  for x in res.tokens if x['relation']!=self.unk_token][0]
-        
-
+        res=self.to_conllu(lines,all_features,all_rel,all_pos,all_words)
         src=self.bin_conllu(res,bow['all_rel'])
         #print(src)
 
@@ -181,11 +174,18 @@ if __name__=="__main__":
     pipe_p=input('pipe path: ')
     stop_seq=input('stop sequence: ')
 
+    '''directory='full/result_log'
+    pipe_p='/tmp/the_pipe'
+    stop_seq='s''''
+    
+
     pr=ReqProcessor(directory)
 
-    if not os.path.exists(pipe_p):
-        os.mkfifo(pipe_p)
+    if os.path.exists(pipe_p):
+        os.unlink(pipe_p)
 
+    os.mkfifo(pipe_p)
+    print('ready')
     while True:
         with open(pipe_p,"r") as pipe:
             request=pipe.read()
