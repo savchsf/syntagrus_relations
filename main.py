@@ -10,8 +10,13 @@ from scalers import *
 from prepare_sets import *
 from models import *
 
-def main():
-    config=input(".json setup config path: ")
+import argparse
+
+def main(config_path):
+
+    config=config_path
+    if not config:
+        config=input(".json setup config path: ")
 
     with open(config,encoding='utf-8') as f:
         config=json.load(f)
@@ -67,4 +72,7 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    parser=argparse.ArgumentParser(description='Train model')
+    parser.add_argument('-c','--config', type=str, default=None, help='Model training config')
+    args=parser.parse_args()
+    main(args.config)

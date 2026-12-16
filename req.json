@@ -128,7 +128,7 @@
       {
         "word": "тысяч",
         "FEAT": [
-          "NOUN"
+          "NOUN",{"Animacy":"INAN"}
         ],
         "lemma": "тысяча"
       }

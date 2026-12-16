@@ -8,6 +8,8 @@ from models import *
 import joblib
 import os
 
+import argparse
+
 class ReqProcessor:
     def __init__(self,directory,unk_token='_'):
         self.directory=directory
@@ -26,6 +28,13 @@ class ReqProcessor:
         self.w1=''
         self.w2=''
         self.rel=''
+
+    def convert_dict(self,d):
+        #[{Animacy:INAN},...]
+        elems=[]
+        for elem in d:
+            elems.append(f'{elem}={d[elem]}')
+        return '|'.join(elems)
 
     def convert_request(self,req):
 
@@ -46,7 +55,7 @@ class ReqProcessor:
                 if len(feats)==0:
                     feats=self.unk_token
                 else:
-                    feats=feats[0]
+                    feats=self.convert_dict(feats)
                 w=[curr_p,word['word'],self.unk_token,word['FEAT'][0],self.unk_token,feats,0,word['link'],self.unk_token,self.unk_token]
                 if 'dep_word' in word.keys() and word['dep_word']:
                     w1=w
@@ -170,13 +179,22 @@ if __name__=="__main__":
     '''with open('req.json',encoding='utf-8') as f:
         request=json.load(f)'''
 
-    directory=input('model directory: ')
-    pipe_p=input('pipe path: ')
-    stop_seq=input('stop sequence: ')
+    parser=argparse.ArgumentParser(description='Request processor')
+    parser.add_argument('-m','--model', type=str, default=None, help='Model directory')
+    parser.add_argument('-p','--pipe', type=str,default=None, help='Pipe path')
+    parser.add_argument('-s','--stop', type=str, default=None,help='Stop sequence')
+    args=parser.parse_args()
 
-    '''directory='full/result_log'
-    pipe_p='/tmp/the_pipe'
-    stop_seq='s''''
+    directory=args.model
+    if not directory:
+        directory=input('model directory: ')
+    pipe_p=args.pipe
+    if not pipe_p:
+        pipe_p=input('pipe path: ')
+    stop_seq=args.stop
+    if not stop_seq:
+        stop_seq=input('stop sequence: ')
+
     
 
     pr=ReqProcessor(directory)
