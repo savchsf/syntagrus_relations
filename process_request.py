@@ -143,6 +143,7 @@ class ReqProcessor:
 
         lines=self.convert_request(request)
         n_pred,idx=find_idx(self.rel,self.directory)
+        
 
         bow=f'{self.directory}/{n_pred}_bow.json'
         with open(bow,encoding='utf-8') as f:
@@ -151,6 +152,9 @@ class ReqProcessor:
         config=f'{self.directory}/{n_pred}.json'
         with open(config,encoding='utf-8') as f:
             config=json.load(f)
+
+        #print(config)
+        #print(idx)
 
 
         all_features=None
@@ -171,7 +175,12 @@ class ReqProcessor:
         #print(src)
 
         vector=self.evaluate(src,n_pred)
-        return vector[0][0][idx],self.w1,self.w2,self.rel,config['outputs'][str(vector[1][0])]
+        #print(vector)
+        out_idx=0
+        if vector[1][0]>0:
+            out_idx=vector[1][0]-1
+        
+        return vector[0][0][idx+1],self.w1,self.w2,self.rel,config['outputs'][str(out_idx)]
 
 
 
