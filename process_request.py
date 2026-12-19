@@ -110,7 +110,6 @@ class ReqProcessor:
         #all_features - bow_0
         #all_pos - same
 
-
         return d
 
 
@@ -124,6 +123,7 @@ class ReqProcessor:
         self.bin_.data.all_rel=masks
         self.bin_._bag_of_words_rel_cache_init()
         self.bin_.generate_dataset(ratio=0)
+        #print(masks)
 
         return self.bin_.sources
 
@@ -176,11 +176,14 @@ class ReqProcessor:
 
         vector=self.evaluate(src,n_pred)
         #print(vector)
+        pred='Nothing'
         out_idx=0
-        if vector[1][0]>0:
+        #print(vector[1][0])
+        if vector[1][0]!=0:
             out_idx=vector[1][0]-1
+            pred=config['outputs'][str(out_idx)]
         
-        return vector[0][0][idx+1],self.w1,self.w2,self.rel,config['outputs'][str(out_idx)]
+        return vector[0][0][idx+1],self.w1,self.w2,self.rel,pred
 
 
 
