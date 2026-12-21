@@ -195,11 +195,11 @@ class ConlluDataset:
 
 
 
-d=ConlluDataset()
-d.compute(['dataset/ru_syntagrus-ud-train-a.conllu','dataset/ru_syntagrus-ud-train-b.conllu'])
-
 
 if __name__=='__main__':
+    d = ConlluDataset()
+    d.compute(['dataset/ru_syntagrus-ud-train-a.conllu', 'dataset/ru_syntagrus-ud-train-b.conllu'])
+
     print(d.tokens[4]['features'])
     print(d.all_features)
     datas=ConlluDataset.split_into_chunks(d,500,'train_a/conllu_parts')
